@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-handed="right">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FORMA Studio — iPad &amp; Apple Pencil プロダクトデザイン製図・スケッチアプリ</title>
+  <meta name="description" content="iPadとApple Pencilに最適化されたプロダクトデザイン専用ベクター製図＆スケッチWebアプリ。工業製品三面図・アイソメ図・アパレル仕様書・建築什器図面に対応し、実寸スケールPDF・Illustrator互換SVG出力が可能。" />
+  <meta name="theme-color" content="#181A1F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FORMA CAD" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-group">
+        <div class="brand-badge">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F05A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+              <circle cx="11" cy="11" r="2" stroke="#38BDF8"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">FORMA</h1>
+            <span class="brand-sub">PRODUCT CAD &amp; VECTOR</span>
+          </div>
+        </div>
+
+        <input id="doc-title-input" class="doc-title-input" type="text" value="新規プロダクト図面" aria-label="図面タイトル" />
+
+        <select id="domain-select" class="tb-select" aria-label="デザイン分野モード">
+          <option value="industrial">工業・家具 CAD</option>
+          <option value="apparel">アパレル・仕様書</option>
+          <option value="arch">建築・インテリア什器</option>
+        </select>
+
+        <button id="btn-open-templates" class="tb-btn surface" type="button" title="新規図面・サンプルテンプレート">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>テンプレート</span>
+        </button>
+      </div>
+
+      <!-- Center: History, Pencil/Touch Mode, Zoom -->
+      <div class="topbar-group">
+        <button id="btn-undo" class="tb-btn surface" type="button" title="元に戻す (⌘Z / 2本指タップ)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"></path>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+          </svg>
+        </button>
+        <button id="btn-redo" class="tb-btn surface" type="button" title="やり直す (⇧⌘Z / 3本指タップ)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"></path>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path>
+          </svg>
+        </button>
+
+        <div class="divider-v"></div>
+
+        <button id="btn-touch-mode" class="tb-btn surface" type="button" title="Apple Pencil使用時は指タッチをキャンバス移動に分離できます">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+          </svg>
+          <span id="touch-mode-label">指でも描画</span>
+        </button>
+
+        <div class="divider-v"></div>
+
+        <button id="btn-zoom-out" class="tb-btn" type="button" title="縮小">−</button>
+        <button id="btn-zoom-fit" class="tb-btn surface zoom-readout" type="button" title="図面全体を表示">100%</button>
+        <button id="btn-zoom-in" class="tb-btn" type="button" title="拡大">＋</button>
+      </div>
+
+      <!-- Right: Underlay, Handedness, Theme, Export PDF/SVG, Toggle Inspector -->
+      <div class="topbar-group">
+        <label for="input-underlay-file" class="tb-btn surface" title="写真や下描きスケッチを下絵として読み込む" style="cursor:pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="m21 15-5-5L5 21"></path>
+          </svg>
+          <span>下絵読込</span>
+        </label>
+        <input id="input-underlay-file" type="file" accept="image/*" hidden />
+
+        <button id="btn-handed" class="tb-btn" type="button" title="利き手レイアウト切替（左ツールバー ⇄ 右ツールバー）">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+          </svg>
+        </button>
+
+        <button id="btn-theme" class="tb-btn" type="button" title="ダーク／ライトテーマ切替">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+
+        <button id="btn-open-export" class="tb-btn primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>PDF / 出力</span>
+        </button>
+
+        <button id="btn-toggle-drawer" class="tb-btn surface" type="button" title="インスペクタパネル開閉">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="15" y1="3" x2="15" y2="21"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <main class="workspace-body">
+      <!-- Vector & Apple Pencil Tool Rail -->
+      <nav class="tool-rail" id="tool-rail" aria-label="描画・編集ツール">
+        <button class="tool-btn active" data-tool="select" id="tool-select" type="button" title="選択・変形ツール (V)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="m4 3 7.5 18 2.8-6.8L21 11.4 4 3z"></path>
+          </svg>
+          <span class="tool-lbl">選択</span>
+        </button>
+
+        <button class="tool-btn" data-tool="node" id="tool-node" type="button" title="ダイレクト選択・ベジェアンカー編集 (A)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 18 C 8 6, 16 6, 20 18"></path>
+            <rect x="9.5" y="6.5" width="5" height="5" fill="currentColor"></rect>
+            <line x1="5" y1="9" x2="19" y2="9" stroke-dasharray="2 2"></line>
+          </svg>
+          <span class="tool-lbl">ノード</span>
+        </button>
+
+        <div class="tool-sep"></div>
+
+        <button class="tool-btn" data-tool="pen" id="tool-pen" type="button" title="ベジェペンツール — タップで直線、ドラッグで曲線ハンドル (P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+            <circle cx="11" cy="11" r="1.8"></circle>
+          </svg>
+          <span class="tool-lbl">ベジェ</span>
+        </button>
+
+        <button class="tool-btn" data-tool="line" id="tool-line" type="button" title="直線ツール (L)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="19" x2="19" y2="5"></line>
+            <circle cx="5" cy="19" r="2"></circle>
+            <circle cx="19" cy="5" r="2"></circle>
+          </svg>
+          <span class="tool-lbl">直線</span>
+        </button>
+
+        <button class="tool-btn" data-tool="rect" id="tool-rect" type="button" title="長方形・角丸Rツール (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="5" width="16" height="14" rx="3"></rect>
+          </svg>
+          <span class="tool-lbl">矩形・R</span>
+        </button>
+
+        <button class="tool-btn" data-tool="ellipse" id="tool-ellipse" type="button" title="正円・楕円ツール (O)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="12" rx="8.5" ry="7.5"></ellipse>
+          </svg>
+          <span class="tool-lbl">円・楕円</span>
+        </button>
+
+        <button class="tool-btn" data-tool="arc" id="tool-arc" type="button" title="円弧・フィレット曲線ツール (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 19 A 14 14 0 0 1 19 5"></path>
+            <circle cx="5" cy="19" r="2"></circle>
+            <circle cx="19" cy="5" r="2"></circle>
+          </svg>
+          <span class="tool-lbl">円弧</span>
+        </button>
+
+        <div class="tool-sep"></div>
+
+        <button class="tool-btn" data-tool="sketch" id="tool-sketch" type="button" title="Apple Pencil 筆圧スケッチ・マーカー (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+            <path d="m15 5 4 4"></path>
+          </svg>
+          <span class="tool-lbl">スケッチ</span>
+        </button>
+
+        <button class="tool-btn" data-tool="smart" id="tool-smart" type="button" title="スマート図形補正ペン — 手描き線を直線・円・矩形へ自動ベクター化 (S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3 1.9 3.9L18 8.8l-3.9 1.9L12 14.6l-1.9-3.9L6 8.8l4.1-1.9L12 3z"></path>
+            <path d="M5 19h14"></path>
+          </svg>
+          <span class="tool-lbl">自動図形</span>
+        </button>
+
+        <div class="tool-sep"></div>
+
+        <button class="tool-btn" data-tool="dimension" id="tool-dimension" type="button" title="実寸自動寸法線ツール (D)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="4" y2="18"></line>
+            <line x1="20" y1="6" x2="20" y2="18"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <polyline points="7 9 4 12 7 15"></polyline>
+            <polyline points="17 9 20 12 17 15"></polyline>
+          </svg>
+          <span class="tool-lbl">寸法線</span>
+        </button>
+
+        <button class="tool-btn" data-tool="callout" id="tool-callout" type="button" title="引き出し注釈・材質ラベルツール (K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="18" r="2"></circle>
+            <polyline points="6.5 16.5 12 9 20 9"></polyline>
+            <line x1="13" y1="6" x2="19" y2="6"></line>
+          </svg>
+          <span class="tool-lbl">引出注釈</span>
+        </button>
+
+        <button class="tool-btn" data-tool="text" id="tool-text" type="button" title="テキスト注記ツール (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+            <line x1="9" y1="20" x2="15" y2="20"></line>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          <span class="tool-lbl">文字</span>
+        </button>
+
+        <button class="tool-btn" data-tool="eraser" id="tool-eraser" type="button" title="ベクター＆スケッチ消しゴム (E)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path>
+            <path d="M22 21H7"></path>
+            <path d="m5 11 9 9"></path>
+          </svg>
+          <span class="tool-lbl">消しゴム</span>
+        </button>
+
+        <button class="tool-btn" data-tool="pan" id="tool-pan" type="button" title="手のひら移動ツール (H / スペースキー)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"></path>
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"></path>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"></path>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+          </svg>
+          <span class="tool-lbl">移動</span>
+        </button>
+      </nav>
+
+      <!-- Interactive Canvas Stage -->
+      <section class="canvas-stage" id="canvas-stage" aria-label="製図アートボード">
+        <canvas id="cad-canvas"></canvas>
+
+        <!-- Live Sheet Scale & Cursor Coordinates HUD -->
+        <div class="stage-hud-top">
+          <div class="hud-chip">
+            <span id="hud-sheet-info">A4横 (297×210mm)</span>
+            <span>·</span>
+            <strong id="hud-scale-info">SCALE 1:2</strong>
+          </div>
+          <div class="hud-chip hud-coords" id="hud-coords">X: 0.0  Y: 0.0 mm</div>
+          <div class="hud-chip" id="hud-pencil-badge" style="display:none;">
+            <strong style="color:var(--cad-cyan);">Apple Pencil 検出済</strong>
+          </div>
+        </div>
+
+        <!-- Toast Feedback -->
+        <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+        <!-- Floating iPad Modifiers & Dynamic Context Pill Bar -->
+        <div class="floating-dock" id="floating-dock">
+          <button id="pill-snap" class="pill-btn on" type="button" title="グリッド・端点・中点への吸着スナップ">
+            <span>磁石スナップ</span>
+          </button>
+          <button id="pill-constrain" class="pill-btn" type="button" title="iPad用Shiftキー代替：正円・正方形・15°/30°/45°角度拘束">
+            <span>比率・角度固定</span>
+          </button>
+          <button id="pill-symmetry" class="pill-btn" type="button" title="中心線を基準に左右対称リアルタイム描画">
+            <span>対称ミラー</span>
+          </button>
+          <button id="pill-grid" class="pill-btn on" type="button" title="方眼 → アイソメ30° → 三面図 → アパレル中心線 → 非表示">
+            <span id="pill-grid-label">方眼グリッド</span>
+          </button>
+
+          <!-- Context-specific iPad quick actions (Pen finish, Selection duplicate/flip/delete, etc.) -->
+          <div class="context-actions" id="context-actions"></div>
+        </div>
+      </section>
+
+      <!-- Right Inspector, Layers & Product Stamps Drawer -->
+      <aside class="inspector-drawer" id="inspector-drawer" aria-label="プロパティ・レイヤー設定">
+        <div class="drawer-tabs">
+          <button class="drawer-tab active" data-tab="inspector" id="tab-btn-inspector" type="button">プロパティ</button>
+          <button class="drawer-tab" data-tab="layers" id="tab-btn-layers" type="button">レイヤー</button>
+          <button class="drawer-tab" data-tab="stamps" id="tab-btn-stamps" type="button">部品・図枠</button>
+        </div>
+
+        <!-- TAB 1: Vector & Brush Properties -->
+        <div class="drawer-pane active" id="pane-inspector">
+          <!-- Precision Numeric Transform (mm) -->
+          <div class="prop-section" id="section-transform">
+            <div class="prop-header">
+              <span class="prop-title">実寸変形・サイズ (実寸 mm)</span>
+              <span class="prop-badge" id="sel-type-badge">未選択</span>
+            </div>
+            <div class="num-grid-2">
+              <div class="num-field">
+                <label for="inp-x">X</label>
+                <input id="inp-x" type="number" step="0.5" value="0" />
+                <span class="unit">mm</span>
+              </div>
+              <div class="num-field">
+                <label for="inp-y">Y</label>
+                <input id="inp-y" type="number" step="0.5" value="0" />
+                <span class="unit">mm</span>
+              </div>
+              <div class="num-field">
+                <label for="inp-w">W</label>
+                <input id="inp-w" type="number" step="0.5" min="0.5" value="0" />
+                <span class="unit">mm</span>
+              </div>
+              <div class="num-field">
+                <label for="inp-h">H</label>
+                <input id="inp-h" type="number" step="0.5" min="0.5" value="0" />
+                <span class="unit">mm</span>
+              </div>
+              <div class="num-field">
+                <label for="inp-rot">∠</label>
+                <input id="inp-rot" type="number" step="1" value="0" />
+                <span class="unit">°</span>
+              </div>
+              <div class="num-field" title="角丸半径 R (実寸mm)">
+                <label for="inp-radius">R</label>
+                <input id="inp-radius" type="number" step="0.5" min="0" value="0" />
+                <span class="unit">mm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stroke Color, Physical Line Weight & CAD/Apparel Line Style -->
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">線カラー・線幅・線種</span>
+              <span class="prop-badge" id="stroke-weight-readout">0.50 mm</span>
+            </div>
+            <div class="swatch-row" id="stroke-swatches">
+              <button class="color-swatch active" data-stroke="#111827" style="background:#111827;" type="button" title="製図ブラック"></button>
+              <button class="color-swatch" data-stroke="#2563EB" style="background:#2563EB;" type="button" title="ブループリント青"></button>
+              <button class="color-swatch" data-stroke="#38BDF8" style="background:#38BDF8;" type="button" title="下描きノンフォトブルー"></button>
+              <button class="color-swatch" data-stroke="#DC2626" style="background:#DC2626;" type="button" title="指示・寸法レッド"></button>
+              <button class="color-swatch" data-stroke="#EA580C" style="background:#EA580C;" type="button" title="アクセントオレンジ"></button>
+              <button class="color-swatch" data-stroke="#16A34A" style="background:#16A34A;" type="button" title="グリーン"></button>
+              <button class="color-swatch" data-stroke="#64748B" style="background:#64748B;" type="button" title="補助線グレー"></button>
+              <div class="color-picker-wrap" title="カスタム線色">
+                <input id="inp-stroke-custom" type="color" value="#111827" aria-label="カスタム線色" />
+              </div>
+            </div>
+
+            <div class="chip-grid" style="margin-top:9px;" id="weight-chips">
+              <button class="opt-chip" data-weight="0.18" type="button">0.18 細線</button>
+              <button class="opt-chip" data-weight="0.35" type="button">0.35 標準</button>
+              <button class="opt-chip active" data-weight="0.55" type="button">0.55 外形</button>
+              <button class="opt-chip" data-weight="0.85" type="button">0.85 太線</button>
+              <button class="opt-chip" data-weight="1.4" type="button">1.4 断面</button>
+              <button class="opt-chip" data-weight="3.2" type="button">3.2 マーカー</button>
+            </div>
+
+            <div class="chip-grid cols-2" style="margin-top:8px;" id="dash-chips">
+              <button class="opt-chip active" data-dash="solid" type="button">━ 実線</button>
+              <button class="opt-chip" data-dash="dashed" type="button">┅ 破線(隠れ線)</button>
+              <button class="opt-chip" data-dash="center" type="button">─·─ 一点鎖線</button>
+              <button class="opt-chip" data-dash="stitch" type="button">--- ステッチ縫製</button>
+              <button class="opt-chip" data-dash="twinstitch" type="button">=== Wステッチ</button>
+              <button class="opt-chip" data-dash="dotted" type="button">··· 点線ガイド</button>
+            </div>
+          </div>
+
+          <!-- Fill & Technical Section Hatch -->
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">塗り・断面ハッチング</span>
+              <span class="prop-badge" id="fill-mode-readout">なし</span>
+            </div>
+            <div class="swatch-row" id="fill-swatches">
+              <button class="color-swatch none-swatch active" data-fill="none" type="button" title="塗りなし"></button>
+              <button class="color-swatch" data-fill="#FFFFFF" style="background:#FFFFFF;" type="button" title="ホワイト遮蔽塗り"></button>
+              <button class="color-swatch" data-fill="#E2E8F0" style="background:#E2E8F0;" type="button" title="アルミ・ライトグレー"></button>
+              <button class="color-swatch" data-fill="#94A3B8" style="background:#94A3B8;" type="button" title="スチールグレー"></button>
+              <button class="color-swatch" data-fill="#FDE68A" style="background:#FDE68A;" type="button" title="ウッド・真鍮ウォーム"></button>
+              <button class="color-swatch" data-fill="#DBEAFE" style="background:#DBEAFE;" type="button" title="ガラス・アクリルブルー"></button>
+              <button class="color-swatch" data-fill="#FCE7F3" style="background:#FCE7F3;" type="button" title="ファブリックアクセント"></button>
+              <div class="color-picker-wrap" title="カスタム塗り色">
+                <input id="inp-fill-custom" type="color" value="#E2E8F0" aria-label="カスタム塗り色" />
+              </div>
+            </div>
+
+            <div class="chip-grid cols-2" style="margin-top:8px;" id="hatch-chips">
+              <button class="opt-chip active" data-hatch="solid" type="button">単色塗り</button>
+              <button class="opt-chip" data-hatch="hatch45" type="button">╱╱ 断面ハッチ45°</button>
+              <button class="opt-chip" data-hatch="cross" type="button">╳╳ クロスハッチ</button>
+              <button class="opt-chip" data-hatch="dots" type="button">∷ ドット/樹脂</button>
+            </div>
+
+            <div class="slider-row">
+              <label for="inp-opacity">不透明度</label>
+              <input id="inp-opacity" type="range" min="10" max="100" value="100" />
+              <span class="val" id="val-opacity">100%</span>
+            </div>
+          </div>
+
+          <!-- Apple Pencil Sketch & Stabilizer Settings -->
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">Apple Pencil スケッチ設定</span>
+            </div>
+            <div class="chip-grid cols-2" id="brush-presets">
+              <button class="opt-chip active" data-brush="bluepencil" type="button">下描き青鉛筆</button>
+              <button class="opt-chip" data-brush="fineliner" type="button">製図ミリペン</button>
+              <button class="opt-chip" data-brush="marker" type="button">コピックマーカー</button>
+              <button class="opt-chip" data-brush="graphite" type="button">2Bグラファイト</button>
+            </div>
+            <div class="slider-row">
+              <label for="inp-stabilizer">手ブレ補正</label>
+              <input id="inp-stabilizer" type="range" min="0" max="88" value="45" />
+              <span class="val" id="val-stabilizer">45%</span>
+            </div>
+          </div>
+
+          <!-- Illustrator Alignment & Vector Operations -->
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">整列・ベクター操作</span>
+            </div>
+            <div class="align-bar">
+              <button class="align-btn" data-align="left" type="button" title="左揃え">┣</button>
+              <button class="align-btn" data-align="center" type="button" title="水平中央揃え">╂</button>
+              <button class="align-btn" data-align="right" type="button" title="右揃え">┫</button>
+              <button class="align-btn" data-align="top" type="button" title="上揃え">┳</button>
+              <button class="align-btn" data-align="middle" type="button" title="垂直中央揃え">╋</button>
+              <button class="align-btn" data-align="bottom" type="button" title="下揃え">┻</button>
+            </div>
+            <div class="chip-grid cols-2" style="margin-top:8px;">
+              <button id="btn-convert-path" class="opt-chip" type="button">ベジェパス化</button>
+              <button id="btn-mirror-copy" class="opt-chip" type="button">中心で反転複製</button>
+              <button id="btn-flip-h" class="opt-chip" type="button">左右反転</button>
+              <button id="btn-flip-v" class="opt-chip" type="button">上下反転</button>
+              <button id="btn-group" class="opt-chip" type="button">グループ化/解除</button>
+              <button id="btn-edit-label" class="opt-chip" type="button">文字・寸法値編集</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Layers & Reference Photo Underlay -->
+        <div class="drawer-pane" id="pane-layers">
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">レイヤー構成</span>
+              <button id="btn-add-layer" class="opt-chip" type="button" style="height:26px;padding:0 9px;">＋ 追加</button>
+            </div>
+            <div class="layer-list" id="layer-list"></div>
+            <div class="slider-row" style="margin-top:10px;">
+              <label for="inp-layer-opacity">レイヤー濃度</label>
+              <input id="inp-layer-opacity" type="range" min="10" max="100" value="100" />
+              <span class="val" id="val-layer-opacity">100%</span>
+            </div>
+            <div class="chip-grid cols-2" style="margin-top:8px;">
+              <button id="btn-clear-layer" class="opt-chip" type="button">選択レイヤー消去</button>
+              <button id="btn-delete-layer" class="opt-chip" type="button">レイヤー削除</button>
+            </div>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">下絵トレース画像 (写真・スケッチ)</span>
+            </div>
+            <p style="margin:0 0 8px;font-size:11.5px;color:var(--text-secondary);">
+              iPadで撮影した試作品の写真や手描きラフを読み込み、半透明にして上からベジェ曲線で正確にトレースできます。
+            </p>
+            <div class="chip-grid cols-2">
+              <label for="input-underlay-file" class="opt-chip" style="cursor:pointer;">画像を選択</label>
+              <button id="btn-clear-underlay" class="opt-chip" type="button">下絵を削除</button>
+            </div>
+            <div class="slider-row">
+              <label for="inp-underlay-opacity">下絵の濃度</label>
+              <input id="inp-underlay-opacity" type="range" min="5" max="100" value="38" />
+              <span class="val" id="val-underlay-opacity">38%</span>
+            </div>
+            <div class="slider-row">
+              <label for="inp-underlay-scale">下絵サイズ</label>
+              <input id="inp-underlay-scale" type="range" min="20" max="200" value="100" />
+              <span class="val" id="val-underlay-scale">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Product Symbol Stamps & Drawing Sheet / Title Block -->
+        <div class="drawer-pane" id="pane-stamps">
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">用紙サイズ・実寸縮尺・図面枠</span>
+            </div>
+            <div class="form-stack">
+              <div class="num-grid-2">
+                <div class="form-row">
+                  <label for="sel-sheet-size">用紙サイズ</label>
+                  <select id="sel-sheet-size" class="tb-select" style="width:100%;">
+                    <option value="A4L">A4横 (297×210mm)</option>
+                    <option value="A3L">A3横 (420×297mm)</option>
+                    <option value="A4P">A4縦 (210×297mm)</option>
+                    <option value="SQ">スクエア (300×300mm)</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="sel-sheet-scale">図面縮尺 (Scale)</label>
+                  <select id="sel-sheet-scale" class="tb-select" style="width:100%;">
+                    <option value="1">1 : 1 (原寸)</option>
+                    <option value="2" selected>1 : 2</option>
+                    <option value="5">1 : 5</option>
+                    <option value="8">1 : 8 (アパレル)</option>
+                    <option value="10">1 : 10</option>
+                    <option value="20">1 : 20 (什器)</option>
+                    <option value="50">1 : 50 (内装平面)</option>
+                    <option value="100">1 : 100 (建築)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label for="sel-titleblock">図面枠スタイル</label>
+                <select id="sel-titleblock" class="tb-select" style="width:100%;">
+                  <option value="jis">JIS風 工業プロダクト図面枠 (第三角法記号付)</option>
+                  <option value="apparel">アパレル・バッグ仕様書枠 (Tech Pack)</option>
+                  <option value="arch">建築・インテリア什器施工図枠 (スケールバー付)</option>
+                  <option value="none">図面枠なし (クリーンアートボード)</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label for="tb-part-no">品番 / 図番 (Drawing / Style No.)</label>
+                <input id="tb-part-no" class="form-input" type="text" value="PRD-2026-01" />
+              </div>
+              <div class="form-row">
+                <label for="tb-material">材質・仕上げ / 素材混率</label>
+                <input id="tb-material" class="form-input" type="text" value="A6063 アルミ削り出し / マットアルマイト" />
+              </div>
+              <div class="form-row">
+                <label for="tb-designer">設計・デザイン担当 / ブランド</label>
+                <input id="tb-designer" class="form-input" type="text" value="FORMA Design Studio" />
+              </div>
+              <div class="form-row">
+                <label for="tb-notes">仕様メモ / 一般公差・縫製指示</label>
+                <input id="tb-notes" class="form-input" type="text" value="指示なき角RはR0.5・一般公差 JIS B 0405-m" />
+              </div>
+            </div>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-header">
+              <span class="prop-title">プロダクト専用ベクター部品スタンプ</span>
+            </div>
+            <p style="margin:0 0 8px;font-size:11px;color:var(--text-secondary);">
+              タップすると図面中央に編集可能なベクターグループとして配置されます。
+            </p>
+            <div class="stamp-grid" id="stamp-grid"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL 1: Starter Templates & Domain Presets -->
+  <div class="modal-backdrop" id="modal-templates" role="dialog" aria-modal="true" aria-labelledby="modal-tpl-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-tpl-title">新規図面プリセット ＆ サンプル図面ギャラリー</h2>
+        <button class="tb-btn" data-close-modal="modal-templates" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="prop-title" style="margin-bottom:8px;">白紙のプロダクト図面シートから始める</div>
+          <div class="template-cards">
+            <button class="tpl-card" data-preset="blank-industrial" type="button">
+              <span class="tpl-tag">工業・ガジェット</span>
+              <h3>JIS工業製図シート (A4横 1:2)</h3>
+              <p>三面図ガイド・方眼mmグリッド・第三角法図面枠付き。筐体や雑貨の設計に最適。</p>
+            </button>
+            <button class="tpl-card" data-preset="blank-iso" type="button">
+              <span class="tpl-tag">立体スケッチ</span>
+              <h3>アイソメ30° コンセプトシート</h3>
+              <p>30°等角グリッドと下描き青鉛筆レイヤーで、立体プロダクトを素早く作図。</p>
+            </button>
+            <button class="tpl-card" data-preset="blank-apparel" type="button">
+              <span class="tpl-tag">アパレル・バッグ</span>
+              <h3>仕様書フラットスケッチ (1:8)</h3>
+              <p>左右対称ミラー描画ON・トルソー中心線ガイド・ステッチ線対応Tech Pack枠。</p>
+            </button>
+            <button class="tpl-card" data-preset="blank-arch" type="button">
+              <span class="tpl-tag">建築・インテリア什器</span>
+              <h3>什器・空間設計シート (A3横 1:20)</h3>
+              <p>スケールバー付き施工図枠。家具、造作什器、店舗レイアウト平面・立面図に。</p>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="prop-title" style="margin-bottom:8px;">すぐ編集・PDF出力を試せる完成サンプル図面</div>
+          <div class="template-cards">
+            <button class="tpl-card" data-preset="sample-speaker" type="button">
+              <span class="tpl-tag sample">サンプル 01 · 工業製品</span>
+              <h3>ポータブルスピーカー 三面図</h3>
+              <p>Apple Pencil風ラフ下描きレイヤー＋ベジェ外形線＋実寸mm寸法線・材質引出線。</p>
+            </button>
+            <button class="tpl-card" data-preset="sample-jacket" type="button">
+              <span class="tpl-tag sample">サンプル 02 · アパレル</span>
+              <h3>テクニカルシェルジャケット仕様書</h3>
+              <p>ベジェ曲線シルエット、Wステッチ縫製線、止水ファスナー指示入りの仕様書サンプル。</p>
+            </button>
+            <button class="tpl-card" data-preset="sample-chair" type="button">
+              <span class="tpl-tag sample">サンプル 03 · 家具・什器</span>
+              <h3>ラウンジチェア＆テーブル設計図</h3>
+              <p>1:10縮尺・木材断面ハッチング・人体スケール比較付きの家具立面／平面図。</p>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border-subtle);">
+          <span style="font-size:12px;color:var(--text-secondary);">保存済みのプロジェクトファイル (.forma.json) を開く</span>
+          <label for="input-project-json" class="tb-btn surface" style="cursor:pointer;">JSONプロジェクト読込</label>
+          <input id="input-project-json" type="file" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PDF / Illustrator SVG / PNG Export & iPad Share -->
+  <div class="modal-backdrop" id="modal-export" role="dialog" aria-modal="true" aria-labelledby="modal-exp-title">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <h2 id="modal-exp-title">図面書き出し (PDF / Illustrator SVG / PNG)</h2>
+        <button class="tb-btn" data-close-modal="modal-export" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-grid" id="export-format-cards">
+          <button class="export-card selected" data-format="pdf" type="button">
+            <strong>ベクターPDF (.pdf)</strong>
+            <span>A4/A3実寸スケールベクター線画＋高精細日本語注釈。印刷・GoodNotes・提出用</span>
+          </button>
+          <button class="export-card" data-format="svg" type="button">
+            <strong>Illustrator互換 SVG (.svg)</strong>
+            <span>レイヤー構造・ベジェ曲線・文字を完全保持。Adobe Illustratorで直接再編集可能</span>
+          </button>
+          <button class="export-card" data-format="png" type="button">
+            <strong>高解像度 PNG (.png)</strong>
+            <span>300DPI相当の鮮明な画像出力。企画書・スライド・Procreate連携用</span>
+          </button>
+          <button class="export-card" data-format="json" type="button">
+            <strong>プロジェクト保存 (.json)</strong>
+            <span>全レイヤー・ベジェ頂点・設定を丸ごと保存し、後から再編集可能</span>
+          </button>
+        </div>
+
+        <div class="check-list">
+          <label class="check-item">
+            <input id="exp-include-sketch" type="checkbox" checked />
+            <span>ラフスケッチレイヤー（手描き線）を含める</span>
+          </label>
+          <label class="check-item">
+            <input id="exp-include-underlay" type="checkbox" checked />
+            <span>下絵トレース画像を含める</span>
+          </label>
+          <label class="check-item">
+            <input id="exp-include-titleblock" type="checkbox" checked />
+            <span>図面枠（タイトルブロック）を含める</span>
+          </label>
+          <label class="check-item">
+            <input id="exp-include-grid" type="checkbox" />
+            <span>方眼・アイソメ等の背景グリッド線も印刷に含める</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-export-print" class="tb-btn surface" type="button" title="iPadOS標準のプリント／PDFプレビューを開きます">
+          iPadプリント
+        </button>
+        <button id="btn-export-share" class="tb-btn surface" type="button" title="AirDrop・ファイル・GoodNotesなどへ直接共有">
+          iPad共有シート
+        </button>
+        <button id="btn-export-download" class="tb-btn primary" type="button">
+          ダウンロード保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: iPad-Friendly Spec Callout / Text / Dimension Override Input -->
+  <div class="modal-backdrop" id="modal-text-input" role="dialog" aria-modal="true" aria-labelledby="modal-txt-title">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <h2 id="modal-txt-title">注釈・テキスト・寸法ラベル編集</h2>
+        <button class="tb-btn" data-close-modal="modal-text-input" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="inp-modal-text">表示テキスト（空欄にすると自動計算mmを表示）</label>
+          <input id="inp-modal-text" class="form-input" type="text" placeholder="例: A6063 アルミ削り出し t=2.0 / アルマイト仕上" />
+        </div>
+        <div>
+          <div class="prop-title" style="margin-bottom:6px;">ワンタップ定型フレーズ（Apple Pencilでタップ挿入）</div>
+          <div class="spec-chips" id="quick-spec-chips">
+            <button class="spec-chip" type="button" data-chip="A6063 アルミ削り出し アルマイト仕上">アルミ削り出し</button>
+            <button class="spec-chip" type="button" data-chip="ABS樹脂 マットシボ加工 t=2.5">ABSマットシボ</button>
+            <button class="spec-chip" type="button" data-chip="SUS304 ヘアライン仕上 t=1.5">SUS304ヘアライン</button>
+            <button class="spec-chip" type="button" data-chip="全周 R2.0 面取り">全周 R2.0</button>
+            <button class="spec-chip" type="button" data-chip="YKK #5 止水ファスナー マット黒">YKK止水ファスナー</button>
+            <button class="spec-chip" type="button" data-chip="ダブルステッチ 6mm巾 (#30スパン糸)">Wステッチ6mm</button>
+            <button class="spec-chip" type="button" data-chip="3レイヤー防水透湿ナイロン 100%">防水透湿ナイロン</button>
+            <button class="spec-chip" type="button" data-chip="ホワイトオーク無垢材 クリアウレタン塗装">オーク無垢材</button>
+            <button class="spec-chip" type="button" data-chip="スチール丸パイプ Ø22 粉体塗装マット黒">スチールØ22</button>
+            <button class="spec-chip" type="button" data-chip="強化クリアガラス t=8.0 小口磨き">強化ガラス t=8</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn surface" data-close-modal="modal-text-input" type="button">キャンセル</button>
+        <button id="btn-modal-text-ok" class="tb-btn primary" type="button">適用する</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
